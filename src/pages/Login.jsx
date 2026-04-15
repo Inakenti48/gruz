@@ -56,7 +56,6 @@ const Login = () => {
               </motion.div>
             </div>
             <h1 className="text-4xl font-black tracking-tighter bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">DOORMAN</h1>
-            <p className="text-gray-500 mt-2 text-sm font-medium uppercase tracking-[0.2em]">Management System</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
