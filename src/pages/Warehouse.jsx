@@ -20,7 +20,21 @@ const WarehousePage = () => {
   );
 
   const handleExportExcel = () => {
-    const ws = XLSX.utils.json_to_sheet(inventory);
+    const data = inventory.map(item => ({
+      'Наименование товара': item.name,
+      'Количество (шт.)': item.qty,
+      'Цена за единицу (₽)': item.price,
+      'Общая стоимость (₽)': item.price * item.qty
+    }));
+    // Итоговая строка
+    data.push({
+      'Наименование товара': 'ИТОГО',
+      'Количество (шт.)': inventory.reduce((acc, i) => acc + i.qty, 0),
+      'Цена за единицу (₽)': '',
+      'Общая стоимость (₽)': inventory.reduce((acc, i) => acc + (i.price * i.qty), 0)
+    });
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws['!cols'] = [{ wch: 30 }, { wch: 18 }, { wch: 22 }, { wch: 22 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Склад");
     XLSX.writeFile(wb, `DOORMAN_Склад_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -39,9 +53,9 @@ const WarehousePage = () => {
   };
 
   const stats = [
-    { label: 'Всего товаров', value: inventory.length, icon: Package, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-    { label: 'Стоимость остатков', value: `${inventory.reduce((acc, i) => acc + (i.price * i.qty), 0).toLocaleString()} ₽`, icon: DollarSign, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-    { label: 'Общее количество', value: inventory.reduce((acc, i) => acc + i.qty, 0), icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-500/10' },
+    { label: 'Всего наименований на складе', value: inventory.length, icon: Package, color: 'text-blue-400', bg: 'bg-blue-500/10' },
+    { label: 'Общая стоимость остатков', value: `${inventory.reduce((acc, i) => acc + (i.price * i.qty), 0).toLocaleString()} ₽`, icon: DollarSign, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+    { label: 'Общее количество товаров (шт.)', value: inventory.reduce((acc, i) => acc + i.qty, 0), icon: TrendingUp, color: 'text-amber-400', bg: 'bg-amber-500/10' },
   ];
 
   return (

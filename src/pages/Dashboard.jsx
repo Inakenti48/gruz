@@ -45,16 +45,44 @@ const Dashboard = () => {
   const isSuperAdmin = currentUser?.role === 'superadmin';
 
   const handleManualBackup = () => {
-    const wsOrders = XLSX.utils.json_to_sheet(orders);
-    const wsSales = XLSX.utils.json_to_sheet(salesHistory);
-    const wsInventory = XLSX.utils.json_to_sheet(inventory);
-    const wsWholesalers = XLSX.utils.json_to_sheet(wholesalers);
+    // Заказы
+    const ordersData = orders.map(o => ({
+      'Код заказа': o.code,
+      'Клиент': o.client?.name || '',
+      'Телефон': o.client?.phone || '',
+      'Статус': o.status,
+      'Сумма (₽)': o.total || 0,
+      'Оптовик': o.wholesaler?.name || 'Розница',
+      'Дата создания': new Date(o.createdAt).toLocaleString('ru-RU'),
+      'Создал': o.adminName || ''
+    }));
+    // История продаж
+    const salesData = salesHistory.map(s => ({
+      'Код заказа': s.code,
+      'Клиент': s.clientName || '',
+      'Телефон': s.clientPhone || '',
+      'Сумма (₽)': s.total || 0,
+      'Дата отгрузки': new Date(s.shippedAt).toLocaleString('ru-RU')
+    }));
+    // Склад
+    const inventoryData = inventory.map(i => ({
+      'Наименование товара': i.name,
+      'Количество (шт.)': i.qty,
+      'Цена за единицу (₽)': i.price,
+      'Общая стоимость (₽)': i.price * i.qty
+    }));
+    // Оптовики
+    const wholesalersData = wholesalers.map(w => ({
+      'Имя': w.name,
+      'Телефон': w.phone,
+      'Информация': w.info || ''
+    }));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, wsOrders, "Активные заказы");
-    XLSX.utils.book_append_sheet(wb, wsSales, "История продаж");
-    XLSX.utils.book_append_sheet(wb, wsInventory, "Склад");
-    XLSX.utils.book_append_sheet(wb, wsWholesalers, "Оптовики");
-    XLSX.writeFile(wb, `DOORMAN_Backup_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ordersData), "Активные заказы");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(salesData), "История продаж");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(inventoryData), "Склад");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wholesalersData), "Оптовики");
+    XLSX.writeFile(wb, `DOORMAN_Бэкап_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   const visibleOrders = isSuperAdmin ? orders : orders.filter(o => o.adminId === currentUser?.id);
@@ -92,10 +120,10 @@ const Dashboard = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Всего заказов" value={visibleOrders.length} icon={ShoppingCart} trend={12} delay={0.05} />
-        <StatCard title="Сумма продаж" value={`${totalSales.toLocaleString()} ₽`} icon={TrendingUp} trend={8} delay={0.1} />
-        <StatCard title="Товары на складе" value={inventory.reduce((acc, i) => acc + i.qty, 0)} icon={Package} trend={-2} delay={0.15} />
-        <StatCard title="Оптовики" value={wholesalers.length} icon={Users} trend={5} delay={0.2} />
+        <StatCard title="Всего активных заказов" value={visibleOrders.length} icon={ShoppingCart} trend={12} delay={0.05} />
+        <StatCard title="Общая сумма продаж" value={`${totalSales.toLocaleString()} ₽`} icon={TrendingUp} trend={8} delay={0.1} />
+        <StatCard title="Товаров на складе (шт.)" value={inventory.reduce((acc, i) => acc + i.qty, 0)} icon={Package} trend={-2} delay={0.15} />
+        <StatCard title="База оптовиков" value={wholesalers.length} icon={Users} trend={5} delay={0.2} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
