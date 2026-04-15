@@ -1,31 +1,51 @@
-<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" fill="none">
-  <!-- Left door panel - outline only -->
-  <path
-    d="M42 86 L150 14 L150 298 L96 330 L42 282 Z"
-    stroke="#e8de8c"
-    stroke-width="11"
-    stroke-linejoin="round"
-    fill="none"
-  />
-  <!-- Right door panel - filled -->
-  <path
-    d="M150 14 L258 86 L258 282 L204 330 L150 298 Z"
-    fill="#e8de8c"
-    stroke="#e8de8c"
-    stroke-width="2"
-    stroke-linejoin="round"
-  />
-  <!-- Doorknob hole -->
-  <ellipse cx="228" cy="228" rx="12" ry="14" fill="#1e2a36"/>
-  <!-- Letter D -->
+<svg viewBox="0 0 300 350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Clip for left half -->
+    <clipPath id="leftHalf">
+      <rect x="0" y="0" width="150" height="350"/>
+    </clipPath>
+    <!-- Clip for right half -->
+    <clipPath id="rightHalf">
+      <rect x="150" y="0" width="150" height="350"/>
+    </clipPath>
+    <!-- The door shape path -->
+    <path id="doorShape" d="M150,8 L28,88 L28,258 L105,320 L150,273 L195,320 L272,258 L272,88 Z"/>
+  </defs>
+
+  <!-- Right panel - filled solid -->
+  <use href="#doorShape" clip-path="url(#rightHalf)" fill="#e8de8c"/>
+
+  <!-- Left panel - outline only -->
+  <use href="#doorShape" clip-path="url(#leftHalf)" fill="none" stroke="#e8de8c" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- Letter D on LEFT side (yellow on transparent) -->
   <text
-    x="105"
-    y="232"
+    clip-path="url(#leftHalf)"
+    x="88"
+    y="210"
     font-family="Georgia, 'Times New Roman', serif"
-    font-size="174"
+    font-size="200"
     font-style="italic"
-    font-weight="700"
+    font-weight="bold"
     fill="#e8de8c"
-    dominant-baseline="middle"
+    text-anchor="middle"
+    dominant-baseline="central"
   >D</text>
+
+  <!-- Letter D on RIGHT side (dark cutout on yellow) -->
+  <text
+    clip-path="url(#rightHalf)"
+    x="88"
+    y="210"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="200"
+    font-style="italic"
+    font-weight="bold"
+    fill="#0a0a0c"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >D</text>
+
+  <!-- Doorknob -->
+  <ellipse cx="237" cy="228" rx="11" ry="13" fill="#0a0a0c"/>
 </svg>
