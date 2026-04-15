@@ -114,7 +114,7 @@ export const OrderProvider = ({ children }) => {
     }));
   };
 
-  const addResponse = (orderId, message, userId, userName) => {
+  const addResponse = (orderId, message, userId, userName, extra = {}) => {
     setOrders(prev => prev.map(o => {
       if (o.id === orderId) {
         return {
@@ -123,6 +123,8 @@ export const OrderProvider = ({ children }) => {
             userId,
             userName,
             message,
+            image: extra.image || null,
+            type: extra.type || 'message', // 'message', 'reaction', 'photo'
             timestamp: new Date().toISOString()
           }]
         };
