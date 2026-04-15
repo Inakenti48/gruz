@@ -114,7 +114,7 @@ const Login = () => {
           </form>
 
           <div className="mt-8 pt-8 border-t border-white/5 text-center">
-            <p className="text-[10px] text-gray-600 uppercase tracking-widest font-bold">Secure Access • V1.0.4</p>
+            <p className="text-[10px] text-gray-600 uppercase tracking-widest font-bold">система учёта торговли</p>
           </div>
         </div>
 
