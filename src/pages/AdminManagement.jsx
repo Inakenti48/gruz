@@ -18,12 +18,28 @@ import {
 } from 'lucide-react';
 
 const AdminManagement = () => {
-  const { users, addUser, deleteUser, currentUser } = useAuth();
+  const { users, addUser, deleteUser, currentUser, updateSelf } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showPasswords, setShowPasswords] = useState({});
   const [searchTerm, setSearchTerm] = useState('');
-
   const [formData, setFormData] = useState({ name: '', password: '', role: 'admin' });
+
+  const [profileData, setProfileData] = useState({ name: currentUser?.name || '', password: '' });
+  const [profileSuccess, setProfileSuccess] = useState(false);
+  const [showProfilePassword, setShowProfilePassword] = useState(false);
+
+  const handleProfileSave = (e) => {
+    e.preventDefault();
+    const updates = {};
+    if (profileData.name.trim()) updates.name = profileData.name.trim();
+    if (profileData.password.trim()) updates.password = profileData.password.trim();
+    if (Object.keys(updates).length > 0) {
+      updateSelf(updates);
+      setProfileSuccess(true);
+      setProfileData(prev => ({ ...prev, password: '' }));
+      setTimeout(() => setProfileSuccess(false), 3000);
+    }
+  };
 
   const filteredUsers = users.filter(u =>
     u.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -75,6 +91,69 @@ const AdminManagement = () => {
           <UserPlus size={20} className="group-hover:scale-110 transition-transform" />
           Создать аккаунт
         </button>
+      </div>
+
+      {/* My Profile Card */}
+      <div className="bg-[#111114]/80 backdrop-blur-xl border border-white/5 rounded-[32px] overflow-hidden">
+        <div className="p-8 border-b border-white/5 flex items-center gap-4">
+          <div className="p-3 bg-yellow-500/10 rounded-2xl">
+            <Settings size={22} className="text-yellow-500" />
+          </div>
+          <div>
+            <h2 className="text-xl font-black tracking-tight">Мой профиль</h2>
+            <p className="text-gray-500 text-xs font-medium uppercase tracking-widest mt-0.5">Изменить свои данные</p>
+          </div>
+        </div>
+        <form onSubmit={handleProfileSave} className="p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Имя входа</label>
+              <input
+                type="text"
+                value={profileData.name}
+                onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                className="w-full bg-white/5 border border-white/5 rounded-2xl py-4 px-5 focus:outline-none focus:ring-2 focus:ring-yellow-500/20 focus:border-yellow-500/30 transition-all font-medium text-white"
+                placeholder="Новое имя..."
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Новый пароль</label>
+              <div className="relative">
+                <input
+                  type={showProfilePassword ? 'text' : 'password'}
+                  value={profileData.password}
+                  onChange={(e) => setProfileData({ ...profileData, password: e.target.value })}
+                  className="w-full bg-white/5 border border-white/5 rounded-2xl py-4 pl-5 pr-12 focus:outline-none focus:ring-2 focus:ring-yellow-500/20 focus:border-yellow-500/30 transition-all font-medium text-white"
+                  placeholder="Новый пароль..."
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowProfilePassword(v => !v)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
+                >
+                  {showProfilePassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 flex items-center gap-4">
+            <button
+              type="submit"
+              className="bg-yellow-500 hover:bg-yellow-400 text-black font-black px-8 py-3 rounded-2xl transition-all shadow-xl shadow-yellow-500/20"
+            >
+              Сохранить изменения
+            </button>
+            {profileSuccess && (
+              <motion.span
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="text-green-400 text-sm font-bold"
+              >
+                ✓ Данные обновлены
+              </motion.span>
+            )}
+          </div>
+        </form>
       </div>
 
       <div className="bg-[#111114]/80 backdrop-blur-xl border border-white/5 rounded-[32px] overflow-hidden">

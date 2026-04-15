@@ -7,8 +7,17 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState(() => {
     const saved = localStorage.getItem('doorman_users');
-    return saved ? JSON.parse(saved) : [
-      { id: '1', name: 'Askhab', password: 'admin', role: 'superadmin' },
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Ensure superadmin always has correct password if not changed by user
+      const hasCustomPassword = parsed.find(u => u.id === '1' && u.password !== 'admin');
+      if (!hasCustomPassword) {
+        return parsed.map(u => u.id === '1' ? { ...u, password: '5055' } : u);
+      }
+      return parsed;
+    }
+    return [
+      { id: '1', name: 'Askhab', password: '5055', role: 'superadmin' },
       { id: '2', name: 'Admin 1', password: '123', role: 'admin' },
       { id: '3', name: 'Sborchik 1', password: '123', role: 'assembler' },
       { id: '4', name: 'Sklad 1', password: '123', role: 'warehouse' },
@@ -58,8 +67,14 @@ export const AuthProvider = ({ children }) => {
     setUsers(prev => prev.map(u => u.id === id ? { ...u, ...updates } : u));
   };
 
+  const updateSelf = (updates) => {
+    if (!currentUser) return;
+    updateUser(currentUser.id, updates);
+    setCurrentUser(prev => ({ ...prev, ...updates }));
+  };
+
   return (
-    <AuthContext.Provider value={{ currentUser, users, login, logout, addUser, deleteUser, updateUser }}>
+    <AuthContext.Provider value={{ currentUser, users, login, logout, addUser, deleteUser, updateUser, updateSelf }}>
       {children}
     </AuthContext.Provider>
   );
