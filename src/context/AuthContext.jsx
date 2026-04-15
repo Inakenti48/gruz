@@ -9,24 +9,26 @@ export const AuthProvider = ({ children }) => {
     const saved = localStorage.getItem('doorman_users');
     if (saved) {
       const parsed = JSON.parse(saved);
-      // Ensure superadmin always has correct password if not changed by user
-      const hasCustomPassword = parsed.find(u => u.id === '1' && u.password !== 'admin');
-      if (!hasCustomPassword) {
-        return parsed.map(u => u.id === '1' ? { ...u, password: '5055' } : u);
-      }
-      return parsed;
+      // Migrate superadmin to Russian name and correct password
+      return parsed.map(u => u.id === '1' ? { ...u, name: 'Асхаб', password: '5055' } : u);
     }
     return [
-      { id: '1', name: 'Askhab', password: '5055', role: 'superadmin' },
-      { id: '2', name: 'Admin 1', password: '123', role: 'admin' },
-      { id: '3', name: 'Sborchik 1', password: '123', role: 'assembler' },
-      { id: '4', name: 'Sklad 1', password: '123', role: 'warehouse' },
+      { id: '1', name: 'Асхаб', password: '5055', role: 'superadmin' },
+      { id: '2', name: 'Админ 1', password: '123', role: 'admin' },
+      { id: '3', name: 'Сборщик 1', password: '123', role: 'assembler' },
+      { id: '4', name: 'Склад 1', password: '123', role: 'warehouse' },
     ];
   });
 
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = localStorage.getItem('doorman_currentUser');
-    return saved ? JSON.parse(saved) : null;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Migrate superadmin name
+      if (parsed.id === '1') return { ...parsed, name: 'Асхаб', password: '5055' };
+      return parsed;
+    }
+    return null;
   });
 
   useEffect(() => {
