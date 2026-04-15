@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
-import { Lock, User, Package, ChevronRight } from 'lucide-react';
+import { Lock, User, ChevronRight } from 'lucide-react';
 
 const Login = () => {
   const [name, setName] = useState('');
@@ -45,14 +45,14 @@ const Login = () => {
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-indigo-600" />
 
           <div className="flex flex-col items-center mb-10">
-            <div style={{ perspective: '400px' }} className="mb-6">
+            <div style={{ perspective: '600px' }} className="mb-6">
               <motion.div
                 animate={{ rotateY: [0, 360] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
                 style={{ transformStyle: 'preserve-3d' }}
-                className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-blue-500/20 group-hover:scale-110 transition-transform duration-500"
+                className="w-28 h-28 flex items-center justify-center"
               >
-                <Package size={40} className="text-white" />
+                <img src="/doorman-logo.svg" alt="Doorman Logo" className="w-full h-full object-contain drop-shadow-[0_0_18px_rgba(232,222,140,0.4)]" />
               </motion.div>
             </div>
             <h1 className="text-4xl font-black tracking-tighter bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">DOORMAN</h1>

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- Left door panel (outline only) -->
+  <path
+    d="M45 82 L150 12 L150 295 L98 328 L45 280 Z"
+    stroke="#e8de8c"
+    stroke-width="10"
+    stroke-linejoin="round"
+    fill="none"
+  />
+  <!-- Right door panel (filled) -->
+  <path
+    d="M150 12 L255 82 L255 280 L202 328 L150 295 Z"
+    fill="#e8de8c"
+    stroke="#e8de8c"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <!-- Doorknob hole -->
+  <ellipse cx="226" cy="230" rx="11" ry="13" fill="#1e2a36"/>
+  <!-- Letter D (serifed, italic feel) -->
+  <text
+    x="108"
+    y="230"
+    font-family="Georgia, serif"
+    font-size="168"
+    font-style="italic"
+    font-weight="700"
+    fill="#e8de8c"
+    dominant-baseline="middle"
+  >D</text>
+</svg>
