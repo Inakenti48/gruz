@@ -11,43 +11,35 @@ import {
   Clock,
   ArrowUpRight,
   ArrowDownRight,
-  Zap,
   CheckCircle2,
-  AlertCircle,
   FileDown
 } from 'lucide-react';
 
-const StatCard = ({ title, value, icon: Icon, color, trend, delay }) => (
+const StatCard = ({ title, value, icon: Icon, trend, delay }) => (
   <motion.div
-    initial={{ opacity: 0, y: 20 }}
+    initial={{ opacity: 0, y: 16 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.5 }}
-    className="bg-[#111114]/80 backdrop-blur-xl border border-white/5 rounded-[24px] p-6 hover:border-white/10 transition-colors group relative overflow-hidden"
+    transition={{ delay, duration: 0.3 }}
+    className="bg-[#111114] border border-white/[0.06] rounded-2xl p-5 hover:border-white/10 transition-colors group"
   >
-    {/* Background glow */}
-    <div className={`absolute top-0 right-0 w-32 h-32 bg-${color}-600/5 blur-[60px] rounded-full -translate-y-1/2 translate-x-1/2 group-hover:bg-${color}-600/10 transition-colors duration-500`} />
-
-    <div className="flex items-start justify-between relative z-10">
-      <div className={`w-12 h-12 bg-${color}-600/10 rounded-2xl flex items-center justify-center text-${color}-500 group-hover:scale-110 transition-transform duration-500`}>
-        <Icon size={24} />
+    <div className="flex items-center justify-between mb-4">
+      <div className="w-10 h-10 bg-white/[0.04] rounded-xl flex items-center justify-center text-gray-400 group-hover:text-[#e8de8c] group-hover:bg-[#e8de8c]/10 transition-colors">
+        <Icon size={20} />
       </div>
       {trend && (
-        <div className={`flex items-center gap-1 text-xs font-bold ${trend > 0 ? 'text-green-500' : 'text-red-500'} bg-white/5 px-2 py-1 rounded-full`}>
+        <div className={`flex items-center gap-1 text-xs font-medium ${trend > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
           {trend > 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
           {Math.abs(trend)}%
         </div>
       )}
     </div>
-
-    <div className="mt-6 relative z-10">
-      <p className="text-gray-500 text-xs font-bold uppercase tracking-widest">{title}</p>
-      <h3 className="text-3xl font-black mt-1 tracking-tight">{value}</h3>
-    </div>
+    <p className="text-xs text-gray-500 font-medium mb-1">{title}</p>
+    <h3 className="text-2xl font-bold tracking-tight">{value}</h3>
   </motion.div>
 );
 
 const Dashboard = () => {
-  const { orders, salesHistory, inventory, wholesalers, backupConfig } = useOrders();
+  const { orders, salesHistory, inventory, wholesalers } = useOrders();
   const { currentUser } = useAuth();
 
   const isSuperAdmin = currentUser?.role === 'superadmin';
@@ -57,153 +49,104 @@ const Dashboard = () => {
     const wsSales = XLSX.utils.json_to_sheet(salesHistory);
     const wsInventory = XLSX.utils.json_to_sheet(inventory);
     const wsWholesalers = XLSX.utils.json_to_sheet(wholesalers);
-
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, wsOrders, "Активные заказы");
     XLSX.utils.book_append_sheet(wb, wsSales, "История продаж");
     XLSX.utils.book_append_sheet(wb, wsInventory, "Склад");
     XLSX.utils.book_append_sheet(wb, wsWholesalers, "Оптовики");
-
-    XLSX.writeFile(wb, `DOORMAN_FullBackup_${new Date().toISOString().split('T')[0]}.xlsx`);
+    XLSX.writeFile(wb, `DOORMAN_Backup_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
-  // Filter orders for non-superadmins
   const visibleOrders = isSuperAdmin ? orders : orders.filter(o => o.adminId === currentUser?.id);
-
-  // Total sales includes active orders total and history total
   const activeSalesTotal = visibleOrders.reduce((acc, o) => acc + (o.total || 0), 0);
-  const historySalesTotal = isSuperAdmin
-    ? salesHistory.reduce((acc, s) => acc + (s.total || 0), 0)
-    : 0; // History usually visible to Superadmin/Askhab
-
+  const historySalesTotal = isSuperAdmin ? salesHistory.reduce((acc, s) => acc + (s.total || 0), 0) : 0;
   const totalSales = activeSalesTotal + historySalesTotal;
   const urgentOrders = visibleOrders.filter(o => o.status?.includes('🚨')).length;
   const inProgressOrders = visibleOrders.filter(o => o.status?.includes('💭')).length;
   const doneOrders = visibleOrders.filter(o => o.status?.includes('✅')).length;
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-black tracking-tighter">Добро пожаловать, {currentUser?.name}</h1>
-          <p className="text-gray-500 mt-2 font-medium">Обзор вашей деятельности в системе DOORMAN на сегодня.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Добро пожаловать, {currentUser?.name}</h1>
+          <p className="text-gray-500 text-sm mt-1">Обзор деятельности на сегодня</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="px-4 py-2 bg-white/5 border border-white/5 rounded-2xl flex items-center gap-3">
-            <Clock size={18} className="text-blue-500" />
-            <span className="text-sm font-bold text-gray-300">
-              {new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
-            </span>
+        <div className="flex items-center gap-2">
+          <div className="px-3 py-2 bg-white/[0.04] border border-white/[0.06] rounded-xl flex items-center gap-2 text-sm text-gray-400">
+            <Clock size={14} />
+            {new Date().toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}
           </div>
           {isSuperAdmin && (
             <button
               onClick={handleManualBackup}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/20 flex items-center gap-2 group"
+              className="px-4 py-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-gray-300 font-medium rounded-xl transition-colors flex items-center gap-2 text-sm"
             >
-              <FileDown size={18} className="group-hover:translate-y-0.5" />
-              Бэкап (Excel)
+              <FileDown size={16} />
+              Бэкап
             </button>
           )}
-          <button className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl transition-all shadow-lg shadow-blue-500/20 flex items-center gap-2 group">
-            <Zap size={18} className="group-hover:animate-pulse" />
-            Быстрый отчет
-          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Всего заказов"
-          value={visibleOrders.length}
-          icon={ShoppingCart}
-          color="blue"
-          trend={12}
-          delay={0.1}
-        />
-        <StatCard
-          title="Сумма продаж"
-          value={`${totalSales.toLocaleString()} ₽`}
-          icon={TrendingUp}
-          color="green"
-          trend={8}
-          delay={0.2}
-        />
-        <StatCard
-          title="Товары в наличии"
-          value={inventory.reduce((acc, i) => acc + i.qty, 0)}
-          icon={Package}
-          color="indigo"
-          trend={-2}
-          delay={0.3}
-        />
-        <StatCard
-          title="База оптовиков"
-          value={wholesalers.length}
-          icon={Users}
-          color="purple"
-          trend={5}
-          delay={0.4}
-        />
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard title="Всего заказов" value={visibleOrders.length} icon={ShoppingCart} trend={12} delay={0.05} />
+        <StatCard title="Сумма продаж" value={`${totalSales.toLocaleString()} ₽`} icon={TrendingUp} trend={8} delay={0.1} />
+        <StatCard title="Товары на складе" value={inventory.reduce((acc, i) => acc + i.qty, 0)} icon={Package} trend={-2} delay={0.15} />
+        <StatCard title="Оптовики" value={wholesalers.length} icon={Users} trend={5} delay={0.2} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Orders Table */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Recent orders */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
-          className="lg:col-span-2 bg-[#111114]/80 backdrop-blur-xl border border-white/5 rounded-[32px] overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.25 }}
+          className="lg:col-span-2 bg-[#111114] border border-white/[0.06] rounded-2xl overflow-hidden"
         >
-          <div className="p-8 border-b border-white/5 flex items-center justify-between">
-            <h3 className="text-xl font-black tracking-tight flex items-center gap-3">
+          <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
+            <h3 className="font-semibold flex items-center gap-2">
               Последние заказы
-              <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] rounded-full font-bold uppercase tracking-widest">
-                LIVE
-              </span>
+              <span className="px-2 py-0.5 bg-[#e8de8c]/10 text-[#e8de8c] text-[10px] rounded-full font-semibold">LIVE</span>
             </h3>
-            <button className="text-sm font-bold text-blue-500 hover:text-blue-400 transition-colors uppercase tracking-widest">Смотреть все</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-white/[0.02]">
-                  <th className="px-8 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Код</th>
-                  <th className="px-8 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Клиент</th>
-                  <th className="px-8 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Статус</th>
-                  <th className="px-8 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Сумма</th>
-                  <th className="px-8 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest text-right">Дата</th>
+                <tr className="border-b border-white/[0.04]">
+                  <th className="px-5 py-3 text-xs font-medium text-gray-500">Код</th>
+                  <th className="px-5 py-3 text-xs font-medium text-gray-500">Клиент</th>
+                  <th className="px-5 py-3 text-xs font-medium text-gray-500">Статус</th>
+                  <th className="px-5 py-3 text-xs font-medium text-gray-500">Сумма</th>
+                  <th className="px-5 py-3 text-xs font-medium text-gray-500 text-right">Дата</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
-                {visibleOrders.slice(0, 6).map((order, idx) => (
-                  <tr key={order.id} className="hover:bg-white/[0.02] transition-colors group">
-                    <td className="px-8 py-5 font-black text-blue-400 group-hover:scale-105 transition-transform origin-left">#{order.code}</td>
-                    <td className="px-8 py-5">
-                      <p className="font-bold text-sm">{order.client?.name || 'Без имени'}</p>
-                      <p className="text-[10px] text-gray-500 uppercase font-medium">{order.wholesaler ? 'Оптовик' : 'Розница'}</p>
+              <tbody>
+                {visibleOrders.slice(0, 6).map((order) => (
+                  <tr key={order.id} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
+                    <td className="px-5 py-4 text-sm font-semibold text-[#e8de8c]">#{order.code}</td>
+                    <td className="px-5 py-4">
+                      <p className="text-sm font-medium">{order.client?.name || 'Без имени'}</p>
+                      <p className="text-xs text-gray-500">{order.wholesaler ? 'Оптовик' : 'Розница'}</p>
                     </td>
-                    <td className="px-8 py-5">
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                        order.status?.includes('✅') ? 'bg-green-500/10 text-green-500 border border-green-500/20' :
-                        order.status?.includes('🚨') ? 'bg-red-500/10 text-red-500 border border-red-400/20' :
-                        'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                      }`}>
-                        {order.status}
-                      </span>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex px-2.5 py-1 rounded-lg text-xs font-medium ${
+                        order.status?.includes('✅') ? 'bg-emerald-500/10 text-emerald-400' :
+                        order.status?.includes('🚨') ? 'bg-red-500/10 text-red-400' :
+                        'bg-blue-500/10 text-blue-400'
+                      }`}>{order.status}</span>
                     </td>
-                    <td className="px-8 py-5 font-black">{order.total?.toLocaleString()} ₽</td>
-                    <td className="px-8 py-5 text-[10px] text-gray-500 font-bold text-right">
-                      {new Date(order.createdAt).toLocaleDateString('ru-RU')}
-                    </td>
+                    <td className="px-5 py-4 text-sm font-semibold">{order.total?.toLocaleString()} ₽</td>
+                    <td className="px-5 py-4 text-xs text-gray-500 text-right">{new Date(order.createdAt).toLocaleDateString('ru-RU')}</td>
                   </tr>
                 ))}
                 {visibleOrders.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="px-8 py-20 text-center">
-                      <div className="flex flex-col items-center gap-4 text-gray-600">
-                        <ShoppingCart size={40} className="opacity-20" />
-                        <p className="font-bold uppercase tracking-widest text-sm">Нет активных заказов</p>
-                      </div>
+                    <td colSpan="5" className="px-5 py-16 text-center text-gray-600">
+                      <ShoppingCart size={32} className="mx-auto mb-2 opacity-30" />
+                      <p className="text-sm font-medium">Нет активных заказов</p>
                     </td>
                   </tr>
                 )}
@@ -212,69 +155,43 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Status Distribution */}
+        {/* Status distribution */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.6 }}
-          className="bg-[#111114]/80 backdrop-blur-xl border border-white/5 rounded-[32px] p-8 flex flex-col justify-between"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="bg-[#111114] border border-white/[0.06] rounded-2xl p-5 flex flex-col"
         >
-          <div>
-            <h3 className="text-xl font-black tracking-tight mb-8">Состояние заказов</h3>
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-gray-500">
-                  <span>В процессе</span>
-                  <span className="text-blue-400">{inProgressOrders}</span>
+          <h3 className="font-semibold mb-6">Статусы заказов</h3>
+          <div className="space-y-5 flex-1">
+            {[
+              { label: 'В процессе', value: inProgressOrders, color: 'bg-blue-500', text: 'text-blue-400' },
+              { label: 'Срочные', value: urgentOrders, color: 'bg-red-500', text: 'text-red-400' },
+              { label: 'Готовые', value: doneOrders, color: 'bg-emerald-500', text: 'text-emerald-400' }
+            ].map(item => (
+              <div key={item.label} className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-400">{item.label}</span>
+                  <span className={`font-semibold ${item.text}`}>{item.value}</span>
                 </div>
-                <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-white/[0.04] rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: visibleOrders.length ? `${(inProgressOrders / visibleOrders.length) * 100}%` : 0 }}
-                    className="h-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+                    animate={{ width: visibleOrders.length ? `${(item.value / visibleOrders.length) * 100}%` : 0 }}
+                    className={`h-full ${item.color} rounded-full`}
                   />
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-gray-500">
-                  <span>Срочные</span>
-                  <span className="text-red-500">{urgentOrders}</span>
-                </div>
-                <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: visibleOrders.length ? `${(urgentOrders / visibleOrders.length) * 100}%` : 0 }}
-                    className="h-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-gray-500">
-                  <span>Сделано</span>
-                  <span className="text-green-500">{doneOrders}</span>
-                </div>
-                <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: visibleOrders.length ? `${(doneOrders / visibleOrders.length) * 100}%` : 0 }}
-                    className="h-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]"
-                  />
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className="mt-12 bg-blue-600/10 rounded-2xl p-6 border border-blue-500/20">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white shrink-0">
-                <Zap size={24} />
-              </div>
-              <div>
-                <p className="text-sm font-black tracking-tight">Эффективность +14%</p>
-                <p className="text-[10px] text-blue-400/80 font-bold uppercase tracking-widest">К прошлой неделе</p>
-              </div>
+          <div className="mt-6 bg-[#e8de8c]/5 border border-[#e8de8c]/10 rounded-xl p-4 flex items-center gap-3">
+            <div className="w-10 h-10 bg-[#e8de8c]/10 rounded-xl flex items-center justify-center text-[#e8de8c] shrink-0">
+              <CheckCircle2 size={20} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Эффективность +14%</p>
+              <p className="text-xs text-gray-500">К прошлой неделе</p>
             </div>
           </div>
         </motion.div>
