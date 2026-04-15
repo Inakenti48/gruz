@@ -45,13 +45,16 @@ const Login = () => {
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-indigo-600" />
 
           <div className="flex flex-col items-center mb-10">
-            <motion.div
-              animate={{ rotateY: [0, 360] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mb-6 shadow-2xl shadow-blue-500/20 group-hover:scale-110 transition-transform duration-500"
-            >
-              <Package size={40} className="text-white" />
-            </motion.div>
+            <div style={{ perspective: '400px' }} className="mb-6">
+              <motion.div
+                animate={{ rotateY: [0, 360] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-blue-500/20 group-hover:scale-110 transition-transform duration-500"
+              >
+                <Package size={40} className="text-white" />
+              </motion.div>
+            </div>
             <h1 className="text-4xl font-black tracking-tighter bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">DOORMAN</h1>
             <p className="text-gray-500 mt-2 text-sm font-medium uppercase tracking-[0.2em]">Management System</p>
           </div>
