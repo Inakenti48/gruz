@@ -47,31 +47,36 @@ const StatCard = ({ title, value, icon: Icon, color, trend, delay }) => (
 );
 
 const Dashboard = () => {
-  const { orders, inventory, wholesalers, backupConfig } = useOrders();
+  const { orders, salesHistory, inventory, wholesalers, backupConfig } = useOrders();
   const { currentUser } = useAuth();
 
   const isSuperAdmin = currentUser?.role === 'superadmin';
 
   const handleManualBackup = () => {
-    const data = {
-      orders,
-      inventory,
-      wholesalers,
-      timestamp: new Date().toISOString(),
-      backupType: 'Manual'
-    };
-    const ws = XLSX.utils.json_to_sheet(orders);
+    const wsOrders = XLSX.utils.json_to_sheet(orders);
+    const wsSales = XLSX.utils.json_to_sheet(salesHistory);
+    const wsInventory = XLSX.utils.json_to_sheet(inventory);
+    const wsWholesalers = XLSX.utils.json_to_sheet(wholesalers);
+
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Заказы");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(inventory), "Склад");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wholesalers), "Оптовики");
+    XLSX.utils.book_append_sheet(wb, wsOrders, "Активные заказы");
+    XLSX.utils.book_append_sheet(wb, wsSales, "История продаж");
+    XLSX.utils.book_append_sheet(wb, wsInventory, "Склад");
+    XLSX.utils.book_append_sheet(wb, wsWholesalers, "Оптовики");
+
     XLSX.writeFile(wb, `DOORMAN_FullBackup_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
   // Filter orders for non-superadmins
   const visibleOrders = isSuperAdmin ? orders : orders.filter(o => o.adminId === currentUser?.id);
 
-  const totalSales = visibleOrders.reduce((acc, o) => acc + (o.total || 0), 0);
+  // Total sales includes active orders total and history total
+  const activeSalesTotal = visibleOrders.reduce((acc, o) => acc + (o.total || 0), 0);
+  const historySalesTotal = isSuperAdmin
+    ? salesHistory.reduce((acc, s) => acc + (s.total || 0), 0)
+    : 0; // History usually visible to Superadmin/Askhab
+
+  const totalSales = activeSalesTotal + historySalesTotal;
   const urgentOrders = visibleOrders.filter(o => o.status?.includes('🚨')).length;
   const inProgressOrders = visibleOrders.filter(o => o.status?.includes('💭')).length;
   const doneOrders = visibleOrders.filter(o => o.status?.includes('✅')).length;

@@ -14,6 +14,11 @@ export const OrderProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [salesHistory, setSalesHistory] = useState(() => {
+    const saved = localStorage.getItem('doorman_salesHistory');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [inventory, setInventory] = useState(() => {
     const saved = localStorage.getItem('doorman_inventory');
     return saved ? JSON.parse(saved) : [
@@ -45,11 +50,12 @@ export const OrderProvider = ({ children }) => {
   // Persistence
   useEffect(() => {
     localStorage.setItem('doorman_orders', JSON.stringify(orders));
+    localStorage.setItem('doorman_salesHistory', JSON.stringify(salesHistory));
     localStorage.setItem('doorman_inventory', JSON.stringify(inventory));
     localStorage.setItem('doorman_wholesalers', JSON.stringify(wholesalers));
     localStorage.setItem('doorman_nextOrderNumber', nextOrderNumber.toString());
     localStorage.setItem('doorman_backupConfig', JSON.stringify(backupConfig));
-  }, [orders, inventory, wholesalers, nextOrderNumber, backupConfig]);
+  }, [orders, salesHistory, inventory, wholesalers, nextOrderNumber, backupConfig]);
 
   // Order logic
   const createOrder = (orderData) => {
@@ -126,8 +132,23 @@ export const OrderProvider = ({ children }) => {
   };
 
   const markShipped = (orderId) => {
-    // Remove from "Reserved Warehouse" (Delete from orders list in this implementation)
-    // Prompt says: "Заказ нажали отгружено то он удаляет этот заказ и данные только"
+    // При отгрузке:
+    // 1. Находим заказ
+    const orderToShip = orders.find(o => o.id === orderId);
+    if (orderToShip) {
+      // 2. Добавляем в историю продаж (только нужные данные: клиент, сумма, товары, дата)
+      const saleRecord = {
+        id: orderToShip.id,
+        code: orderToShip.code,
+        clientName: orderToShip.client?.name,
+        clientPhone: orderToShip.client?.phone,
+        total: orderToShip.total,
+        items: orderToShip.items.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+        shippedAt: new Date().toISOString()
+      };
+      setSalesHistory(prev => [saleRecord, ...prev]);
+    }
+    // 3. Удаляем из активных заказов (Склад - данные удаляются оттуда)
     setOrders(prev => prev.filter(o => o.id !== orderId));
   };
 
@@ -165,7 +186,7 @@ export const OrderProvider = ({ children }) => {
 
   return (
     <OrderContext.Provider value={{
-      orders, inventory, wholesalers, notifications, nextOrderNumber,
+      orders, salesHistory, inventory, wholesalers, notifications, nextOrderNumber,
       createOrder, updateOrderStatus, addResponse, markShipped,
       addInventoryItem, updateInventoryItem, deleteInventoryItem,
       addWholesaler, updateWholesaler, deleteWholesaler,
