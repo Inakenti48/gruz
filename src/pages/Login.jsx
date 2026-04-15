@@ -49,7 +49,7 @@ const Login = () => {
                 style={{ transformStyle: 'preserve-3d' }}
                 className="w-24 h-24 flex items-center justify-center"
               >
-                <img src="/doorman-logo.png" alt="Doorman Logo" className="w-full h-full object-contain drop-shadow-[0_0_18px_rgba(232,222,140,0.5)]" />
+                <img src="/doorman-logo.png?v=2" alt="Doorman Logo" className="w-full h-full object-contain drop-shadow-[0_0_18px_rgba(232,222,140,0.5)]" />
               </motion.div>
             </div>
             <h1

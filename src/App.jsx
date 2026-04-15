@@ -72,7 +72,7 @@ const Layout = ({ children }) => {
       >
         {/* Logo */}
         <div className={`h-16 flex items-center border-b border-white/[0.06] ${isSidebarOpen ? 'px-5 gap-3' : 'justify-center'}`}>
-          <img src="/doorman-logo.png" alt="D" className="w-8 h-8 object-contain" />
+          <img src="/doorman-logo.png?v=2" alt="D" className="w-8 h-8 object-contain" />
           {isSidebarOpen && (
             <span
               style={{ fontFamily: "Georgia, serif", color: '#e8de8c' }}
