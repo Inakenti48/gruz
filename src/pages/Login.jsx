@@ -41,9 +41,6 @@ const Login = () => {
         className="w-full max-w-[440px] relative z-10"
       >
         <div className="bg-[#111114]/80 backdrop-blur-2xl border border-white/10 rounded-[32px] p-10 shadow-2xl overflow-hidden group">
-          {/* Top accent */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-indigo-600" />
-
           <div className="flex flex-col items-center mb-10">
             <div style={{ perspective: '600px' }} className="mb-4">
               <motion.div
@@ -52,7 +49,7 @@ const Login = () => {
                 style={{ transformStyle: 'preserve-3d' }}
                 className="w-24 h-24 flex items-center justify-center"
               >
-                <img src="/doorman-logo.svg" alt="Doorman Logo" className="w-full h-full object-contain drop-shadow-[0_0_18px_rgba(232,222,140,0.5)]" />
+                <img src="/doorman-logo.png" alt="Doorman Logo" className="w-full h-full object-contain drop-shadow-[0_0_18px_rgba(232,222,140,0.5)]" />
               </motion.div>
             </div>
             <h1
